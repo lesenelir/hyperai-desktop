@@ -406,6 +406,7 @@
   "copilotSignIn": "Se connecter avec GitHub",
   "copilotCLISignedOut": "Copilot CLI n’est pas connecté. Lancez copilot dans le Terminal et connectez-vous avec /login, puis réessayez.",
   "copilotSignedOut": "Copilot n’accepte plus cette connexion. Déconnectez-vous, puis reconnectez-vous.",
+  "copilotCLIOutdated": "Copilot CLI n’est pas à jour. Lancez copilot update dans le Terminal, puis réessayez.",
   "endpointNone": "Pas encore configuré",
   "endpointAdd": "Ajouter un point de terminaison",
   "keyOptional": "Aucune, ce dont un serveur local peut se passer",

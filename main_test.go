@@ -27,8 +27,8 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 	"github.com/egoist/mygo/ui/markdown/parser"
-	copilot "github.com/github/copilot-sdk/go"
-	"github.com/github/copilot-sdk/go/rpc"
+	copilot "github.com/microsoft/copilot-sdk/go/v2"
+	"github.com/microsoft/copilot-sdk/go/v2/rpc"
 
 	"hyperai-desktop/locales"
 	"hyperai-desktop/ratex"
@@ -3896,12 +3896,25 @@ func TestDeviceLoginDeclined(t *testing.T) {
 // which the SDK sends as [], not none, which it refuses.
 func TestCopilotSession(t *testing.T) {
 	s := copilotSession("gpt-5", "Be brief.", "")
-	if s.AvailableTools == nil || len(s.AvailableTools) != 0 || s.Model != "gpt-5" || s.SystemMessage.Mode != "replace" ||
-		s.SystemMessage.Content != "Be brief." || s.Streaming == nil || !*s.Streaming {
+	if s.Tools.AvailableTools == nil || len(s.Tools.AvailableTools) != 0 || s.Model != "gpt-5" || s.SystemMessage.Mode != "replace" ||
+		s.SystemMessage.Content != "Be brief." || s.Events.Streaming == nil || !*s.Events.Streaming {
 		t.Errorf("session %+v", s)
 	}
-	if _, ok := must(s.OnPermissionRequest(nil, copilot.PermissionInvocation{})).(*rpc.PermissionDecisionReject); !ok {
+	if _, ok := must(s.Permissions.OnRequest(nil, copilot.PermissionInvocation{})).(*rpc.PermissionDecisionReject); !ok {
 		t.Errorf("a tool's permission is not refused")
+	}
+}
+
+// A CLI that speaks an older protocol than the SDK is told as how to
+// update it, keeping the SDK's error.
+func TestCopilotCLIOutdated(t *testing.T) {
+	sdk := errors.New("SDK protocol version mismatch: SDK supports versions 4-4, but server reports version 3. Please update your SDK or server to ensure compatibility")
+	if !outdatedCLI(sdk) || outdatedCLI(errors.New("exec: \"copilot\": executable file not found")) {
+		t.Fatal("outdatedCLI")
+	}
+	var err error = cliOutdatedError{sdk}
+	if err.Error() != "The Copilot CLI is out of date. Run copilot update in Terminal, then try again." || !errors.Is(err, sdk) {
+		t.Errorf("%q", err)
 	}
 }
 

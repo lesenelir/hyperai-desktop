@@ -357,6 +357,7 @@
   "copilotSignIn": "用 GitHub 登录",
   "copilotCLISignedOut": "Copilot CLI 尚未登录。请在终端运行 copilot 并用 /login 登录后再试。",
   "copilotSignedOut": "Copilot 不再接受这个登录。请退出后重新登录。",
+  "copilotCLIOutdated": "Copilot CLI 版本过旧。请在终端运行 copilot update 后再试。",
   "endpointNone": "尚未设置",
   "endpointAdd": "添加接口地址",
   "keyOptional": "未设置，本地服务器可能不需要",

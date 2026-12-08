@@ -7,8 +7,8 @@ tool github.com/egoist/mygo/cmd/mygo
 require (
 	github.com/anthropics/anthropic-sdk-go/v2 v2.19.0
 	github.com/egoist/mygo v0.11.1
-	github.com/github/copilot-sdk/go v1.0.35
 	github.com/google/uuid v1.6.0
+	github.com/microsoft/copilot-sdk/go/v2 v2.0.9
 	github.com/tetratelabs/wazero v1.12.0
 	golang.org/x/image v0.48.0
 )
@@ -21,6 +21,7 @@ require (
 	github.com/cloudflare/circl v1.6.5 // indirect
 	github.com/coder/websocket v1.8.16 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
+	github.com/go-json-experiment/json v1.27.2 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
