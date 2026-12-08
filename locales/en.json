@@ -853,6 +853,8 @@
   "@copilotCLISignedOut": { "description": "Under the GitHub account row where the Copilot CLI is not signed in, as the user chose its sign-in." },
   "copilotSignedOut": "Copilot doesn’t take this sign-in anymore. Sign out, then sign in again.",
   "@copilotSignedOut": { "description": "Under the GitHub account row where Copilot no longer takes the user's sign-in." },
+  "copilotCLIOutdated": "The Copilot CLI is out of date. Run copilot update in Terminal, then try again.",
+  "@copilotCLIOutdated": { "description": "Where the Copilot CLI is too old for the SDK HyperAI asks it through: under the GitHub account row, or as a reply's error." },
   "endpointNone": "Not set yet",
   "@endpointNone": { "description": "Under the endpoint row of a provider the user added, before they give its endpoint." },
   "endpointAdd": "Add Endpoint",

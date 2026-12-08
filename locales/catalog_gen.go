@@ -5146,6 +5146,22 @@ func (msgs Messages) CopilotSignedOut() string {
 	return Catalog.Format(msgs.locale, "copilotSignedOut", nil)
 }
 
+// CopilotCLIOutdated says "The Copilot CLI is out of date. Run copilot update in Terminal, then try again."
+// in the language the app shows.
+//
+// Where the Copilot CLI is too old for the SDK HyperAI asks it through:
+// under the GitHub account row, or as a reply's error.
+func CopilotCLIOutdated() string { return In(i18n.Locale()).CopilotCLIOutdated() }
+
+// CopilotCLIOutdated says "The Copilot CLI is out of date. Run copilot update in Terminal, then try again."
+// in the language of msgs.
+//
+// Where the Copilot CLI is too old for the SDK HyperAI asks it through:
+// under the GitHub account row, or as a reply's error.
+func (msgs Messages) CopilotCLIOutdated() string {
+	return Catalog.Format(msgs.locale, "copilotCLIOutdated", nil)
+}
+
 // EndpointNone says "Not set yet"
 // in the language the app shows.
 //

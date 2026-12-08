@@ -406,6 +406,7 @@
   "copilotSignIn": "GitHub로 로그인",
   "copilotCLISignedOut": "Copilot CLI에 로그인되어 있지 않습니다. 터미널에서 copilot을 실행하고 /login으로 로그인한 뒤 다시 시도하세요.",
   "copilotSignedOut": "Copilot이 더 이상 이 로그인을 받지 않습니다. 로그아웃한 뒤 다시 로그인하세요.",
+  "copilotCLIOutdated": "Copilot CLI가 오래된 버전입니다. 터미널에서 copilot update를 실행한 뒤 다시 시도하세요.",
   "endpointNone": "아직 설정되지 않음",
   "endpointAdd": "엔드포인트 추가",
   "keyOptional": "없음(로컬 서버는 필요하지 않을 수 있음)",

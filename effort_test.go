@@ -208,8 +208,8 @@ func TestEffortAsked(t *testing.T) {
 		t.Errorf("OpenRouter's: %v", body)
 	}
 
-	if s := copilotSession("gpt-5", "Be brief.", "high"); s.ReasoningEffort != "high" {
-		t.Errorf("Copilot's: %q", s.ReasoningEffort)
+	if s := copilotSession("gpt-5", "Be brief.", "high"); s.Inference.ReasoningEffort != "high" {
+		t.Errorf("Copilot's: %q", s.Inference.ReasoningEffort)
 	}
 }
 

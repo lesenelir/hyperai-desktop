@@ -406,6 +406,7 @@
   "copilotSignIn": "Mit GitHub anmelden",
   "copilotCLISignedOut": "Die Copilot CLI ist nicht angemeldet. Führe copilot im Terminal aus, melde dich mit /login an und versuche es erneut.",
   "copilotSignedOut": "Copilot nimmt diese Anmeldung nicht mehr an. Melde dich ab und wieder an.",
+  "copilotCLIOutdated": "Die Copilot CLI ist veraltet. Führe copilot update im Terminal aus und versuche es erneut.",
   "endpointNone": "Noch nicht eingerichtet",
   "endpointAdd": "Endpunkt hinzufügen",
   "keyOptional": "Keiner – ein lokaler Server braucht oft keinen",

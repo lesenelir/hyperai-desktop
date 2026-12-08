@@ -17,14 +17,14 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
-	copilot "github.com/github/copilot-sdk/go"
-	"github.com/github/copilot-sdk/go/rpc"
+	copilot "github.com/microsoft/copilot-sdk/go/v2"
+	"github.com/microsoft/copilot-sdk/go/v2/rpc"
 
 	"hyperai-desktop/locales"
 )
 
-// GitHub Copilot is asked through the Copilot CLI, which GitHub's Copilot
-// SDK runs and talks to: the user installs it, and signs in to GitHub,
+// GitHub Copilot is asked through the Copilot CLI, which the Copilot SDK
+// runs and talks to: the user installs it, and signs in to GitHub,
 // through HyperAI's GitHub OAuth App or the CLI's own sign-in. Each reply
 // is a session of its own, in the SDK's empty mode, with no tools, told
 // the conversation so far in its system message.
@@ -183,25 +183,51 @@ func (r *copilotSDK) start(ctx context.Context) (*copilot.Client, error) {
 		return r.client, nil
 	}
 	opts := &copilot.ClientOptions{
-		Connection: copilot.StdioConnection{Path: r.cli, Env: cliEnv(r.cli)},
+		Runtime: copilot.SpawnedStdioConnection{Path: r.cli, Env: cliEnv(r.cli), BaseDirectory: r.dir},
 		// No tools, nor the computer's context: replies, alone.
 		Mode:          copilot.ModeEmpty,
-		BaseDirectory: r.dir,
-		LogLevel:      "error",
+		Observability: copilot.ClientObservabilityOptions{LogLevel: "error"},
 		ClientInfo:    &copilot.ClientInfo{ApplicationName: "HyperAI"},
 	}
 	if r.token != "" {
-		opts.GitHubToken = r.token
+		opts.GitHub.Token = r.token
 	} else {
-		opts.UseLoggedInUser = copilot.Bool(true)
+		opts.GitHub.UseLoggedInUser = copilot.Bool(true)
 	}
 	c := copilot.NewClient(opts)
 	if err := c.Start(ctx); err != nil {
+		if outdatedCLI(err) {
+			return nil, cliOutdatedError{err}
+		}
 		return nil, fmt.Errorf("starting the Copilot CLI: %w", err)
 	}
 	r.client = c
 	return c, nil
 }
+
+// outdatedCLI reports whether err is the SDK's refusal of a CLI that speaks
+// an older protocol than its own, which it says only in words. A CLI newer
+// than the SDK is refused in the same words, but updating it would not help.
+func outdatedCLI(err error) bool {
+	msg := err.Error()
+	if !strings.Contains(msg, "protocol version mismatch") {
+		return false
+	}
+	var v int
+	if i := strings.Index(msg, "server reports version "); i >= 0 {
+		if _, err := fmt.Sscanf(msg[i+len("server reports version "):], "%d", &v); err == nil {
+			return v < copilot.GetSDKProtocolVersion()
+		}
+	}
+	return true
+}
+
+// cliOutdatedError is the refusal of a Copilot CLI too old for the SDK,
+// told as how to update it.
+type cliOutdatedError struct{ err error }
+
+func (e cliOutdatedError) Error() string { return locales.CopilotCLIOutdated() }
+func (e cliOutdatedError) Unwrap() error { return e.err }
 
 func (r *copilotSDK) User(ctx context.Context) (string, error) {
 	c, err := r.start(ctx)
@@ -317,16 +343,18 @@ func (r *copilotSDK) Stream(ctx context.Context, model, system, prompt string, f
 // told system, for a reply: streamed, with no tools, which empty mode wants
 // said, as an empty list rather than none; were it to ask for one, it may
 // not.
-func copilotSession(model, system, effort string) *copilot.SessionConfig {
-	return &copilot.SessionConfig{
-		ClientName:      "HyperAI",
-		Model:           model,
-		ReasoningEffort: effort,
-		Streaming:       copilot.Bool(true),
-		SystemMessage:   &copilot.SystemMessageConfig{Mode: "replace", Content: system},
-		AvailableTools:  []string{},
-		OnPermissionRequest: func(copilot.PermissionRequest, copilot.PermissionInvocation) (rpc.PermissionDecision, error) {
-			return &rpc.PermissionDecisionReject{}, nil
+func copilotSession(model, system, effort string) *copilot.CreateSessionOptions {
+	return &copilot.CreateSessionOptions{
+		ClientName:    "HyperAI",
+		Model:         model,
+		Inference:     copilot.SessionInferenceOptions{ReasoningEffort: effort},
+		Events:        copilot.SessionEventOptions{Streaming: copilot.Bool(true)},
+		SystemMessage: &copilot.SystemMessageConfig{Mode: "replace", Content: system},
+		Tools:         copilot.SessionToolOptions{AvailableTools: []string{}},
+		Permissions: copilot.SessionPermissionOptions{
+			OnRequest: func(copilot.PermissionRequest, copilot.PermissionInvocation) (rpc.PermissionDecision, error) {
+				return &rpc.PermissionDecisionReject{}, nil
+			},
 		},
 	}
 }
