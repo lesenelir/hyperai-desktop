@@ -206,9 +206,20 @@ func (r *copilotSDK) start(ctx context.Context) (*copilot.Client, error) {
 }
 
 // outdatedCLI reports whether err is the SDK's refusal of a CLI that speaks
-// an older protocol than its own, which it says only in words.
+// an older protocol than its own, which it says only in words. A CLI newer
+// than the SDK is refused in the same words, but updating it would not help.
 func outdatedCLI(err error) bool {
-	return strings.Contains(err.Error(), "protocol version mismatch")
+	msg := err.Error()
+	if !strings.Contains(msg, "protocol version mismatch") {
+		return false
+	}
+	var v int
+	if i := strings.Index(msg, "server reports version "); i >= 0 {
+		if _, err := fmt.Sscanf(msg[i+len("server reports version "):], "%d", &v); err == nil {
+			return v < copilot.GetSDKProtocolVersion()
+		}
+	}
+	return true
 }
 
 // cliOutdatedError is the refusal of a Copilot CLI too old for the SDK,

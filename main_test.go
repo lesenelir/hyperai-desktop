@@ -3909,7 +3909,8 @@ func TestCopilotSession(t *testing.T) {
 // update it, keeping the SDK's error.
 func TestCopilotCLIOutdated(t *testing.T) {
 	sdk := errors.New("SDK protocol version mismatch: SDK supports versions 4-4, but server reports version 3. Please update your SDK or server to ensure compatibility")
-	if !outdatedCLI(sdk) || outdatedCLI(errors.New("exec: \"copilot\": executable file not found")) {
+	newer := fmt.Errorf("SDK protocol version mismatch: SDK supports versions 4-%d, but server reports version %d. Please update your SDK or server to ensure compatibility", copilot.GetSDKProtocolVersion(), copilot.GetSDKProtocolVersion()+1)
+	if !outdatedCLI(sdk) || outdatedCLI(newer) || outdatedCLI(errors.New("exec: \"copilot\": executable file not found")) {
 		t.Fatal("outdatedCLI")
 	}
 	var err error = cliOutdatedError{sdk}
